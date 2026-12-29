@@ -1,0 +1,5 @@
+.zig-cache/
+zig-out/
+tests/node_modules/
+tests/force.json
+tests/force.json.tmp

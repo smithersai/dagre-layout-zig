@@ -1,0 +1,9 @@
+{
+  "name": "dagre-layout-reference",
+  "private": true,
+  "dependencies": {
+    "dagre": "0.8.5",
+    "graphlib": "2.1.8",
+    "lodash": "4.17.21"
+  }
+}

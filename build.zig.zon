@@ -1,0 +1,8 @@
+.{
+    .name = .dagre_layout,
+    .version = "0.1.0",
+    .minimum_zig_version = "0.17.1",
+    .fingerprint = 0xeadbd17a427cd835,
+    .dependencies = .{},
+    .paths = .{ "build.zig", "build.zig.zon", "src", "tests", "LICENSE", "licenses", "README.md", "CHANGELOG.md" },
+}
