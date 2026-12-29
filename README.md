@@ -141,7 +141,7 @@ bash tests/fetch.sh
 node tests/compare.mjs
 ```
 
-Both native test runs should report 11 tests passed. The comparison
+Both native test runs should report 12 tests passed. The comparison
 script ends with this line on the pinned reference versions.
 
 ```text

@@ -165,6 +165,22 @@ test "numeric IDs enumerate like graphlib but output follows input" {
     try check(req, &.{ .{ 24, 144 }, .{ 384, 264 }, .{ 384, 144 }, .{ 384, 24 }, .{ 24, 24 } });
 }
 
+// Dagre 0.8.5 and Graphlib 2.1.8 place a below b despite their insertion
+// order. The long b to e edge competes with the two shared children.
+test "shared children and a long edge require a rank pivot and crossing sweeps" {
+    var req = card;
+    req.nodes = &.{ "a", "b", "c", "d", "e", "f" };
+    req.edges = &.{
+        .{ "a", "c" }, .{ "a", "d" }, .{ "a", "f" },
+        .{ "b", "c" }, .{ "b", "e" }, .{ "b", "f" },
+        .{ "d", "e" },
+    };
+    try check(req, &.{
+        .{ 24, 239 },  .{ 24, 24 },   .{ 384, 94 },
+        .{ 384, 334 }, .{ 744, 184 }, .{ 384, 214 },
+    });
+}
+
 test "long edges pass through dummy ranks" {
     var req = card;
     req.nodes = &.{ "a", "b", "c", "d", "e", "f", "g" };
