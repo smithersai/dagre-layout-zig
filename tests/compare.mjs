@@ -148,6 +148,18 @@ assert.equal(reference({ ...split, exact: true })[0].y, 49.5);
 assert.notDeepEqual(execute({ ...split, exact: true }).positions, referenceSplit);
 assert.notDeepEqual(execute({ ...split, ranksep: split.ranksep + 1 }).positions, referenceSplit);
 assert.notDeepEqual(execute({ ...split, edges: [['a', 'b'], ['b', 'c']] }).positions, referenceSplit);
+// The same 48 cards can require 129, 130 or 131 exchanges, depending
+// on the final edge. Preserve insertion order when changing the fixture.
+const pivot = JSON.parse(readFileSync(new URL('../src/pivot-limit.json', import.meta.url)));
+const limit = { ...card, ...pivot };
+const below = { ...limit, edges: [...limit.edges, ['2', '6']] };
+const above = { ...limit, edges: [...limit.edges, ['0', '18']] };
+compare('one pivot below the limit', below);
+compare('last allowed pivot', limit);
+assert.deepEqual(execute({ ...limit, exact: true }).positions, reference({ ...limit, exact: true }));
+assert.equal(reference(above).length, 48);
+assert.deepEqual(execute(above), { error: 'UnsupportedShape' });
+
 // Boundary checks are independent of Dagre's recursion limits.
 const chain = Array.from({ length: 512 }, (_, i) => String(i));
 const chainEdges = chain.slice(1).map((id, i) => [chain[i], id]);
@@ -168,5 +180,5 @@ for (const req of [
   { ...split, nodes: [123] }, { ...split, edges: [['a']] }, { ...split, exact: 1 },
 ]) execute(req, 2);
 // A lost fixture or skipped graph must also fail the comparison.
-assert.deepEqual({ comparisons, points, fractions }, { comparisons: 192, points: 1413, fractions: 200 });
+assert.deepEqual({ comparisons, points, fractions }, { comparisons: 194, points: 1509, fractions: 200 });
 console.log(comparisons + ' Dagre comparisons, ' + points + ' positions, ' + fractions + ' fractional, negative controls passed');

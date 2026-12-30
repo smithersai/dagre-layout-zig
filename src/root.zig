@@ -269,6 +269,25 @@ test "resource caps return fallback before expansion" {
     try std.testing.expectError(error.UnsupportedShape, layout(test_alloc, req));
 }
 
+test "rank optimizer may converge on its last allowed pivot" {
+    // The insertion order determines how the optimizer breaks ties.
+    // This DAG takes 130 pivots. One more edge makes it require 131.
+    const Graph = struct { nodes: [48][]const u8, edges: [131]Edge };
+    const fixture = try std.json.parseFromSlice(Graph, test_alloc, @embedFile("pivot-limit.json"), .{});
+    defer fixture.deinit();
+    var req = card;
+    req.nodes = &fixture.value.nodes;
+    req.edges = &fixture.value.edges;
+    const points = try layout(test_alloc, req);
+    defer test_alloc.free(points);
+    try std.testing.expectEqual(req.nodes.len, points.len);
+
+    const over = fixture.value.edges ++ [1]Edge{.{ "0", "18" }};
+    req.edges = &over;
+    try std.testing.expectError(error.UnsupportedShape, layout(test_alloc, req));
+    try std.testing.expectError(error.UnsupportedShape, layoutExact(test_alloc, req));
+}
+
 fn allocationExercise(allocator: std.mem.Allocator) !void {
     const points = try layout(allocator, card);
     defer allocator.free(points);

@@ -114,7 +114,10 @@ named edges and edge labels. The input protocol has no fields for them.
   `{"error":"UnsupportedShape"}`. Never mix fallback points with native points.
 - The limits are 512 cards, 2,048 input pairs and 4,096 vertices including
   dummy nodes. An edge spanning k columns introduces 2k − 1 dummy vertices.
-  The rank optimizer and crossing sweeps have iteration limits.
+  Ranking allows `2 × (card count + 1) + 32` tree exchanges, including
+  exchanges that leave all ranks unchanged. The optimizer checks whether
+  the final exchange was enough. A graph that needs another falls back
+  even if it is acyclic. Crossing sweeps also have an iteration limit.
 - Empty labels, NUL, U+0001 and special JavaScript object keys such as
   `__proto__` are unsupported. Map such IDs to distinct ordinary names before
   calling either layout engine.
@@ -141,17 +144,19 @@ bash tests/fetch.sh
 node tests/compare.mjs
 ```
 
-Both native test runs should report 12 tests passed. The comparison
+Both native test runs should report 13 tests passed. The comparison
 script ends with this line on the pinned reference versions.
 
 ```text
-192 Dagre comparisons, 1413 positions, 200 fractional, negative controls passed
+194 Dagre comparisons, 1509 positions, 200 fractional, negative controls passed
 ```
 
 The comparison checks the 82-node, 94-edge fixture, its private-helper variant,
 a workflow chain, transposed Canvas examples and seeded DAGs against the npm
-reference. It also checks deliberate geometry changes, malformed requests
-and fallback responses. Any mismatch exits with an error.
+reference. The [48-card graph](src/pivot-limit.json) converges on its
+130th exchange. Appending the edge from 2 to 6 needs 129 exchanges.
+Appending 0 to 18 instead requires 131 and triggers fallback. The script
+also checks deliberate geometry changes and malformed requests. Any mismatch exits with an error.
 
 For cleanup run `rm -rf .zig-cache zig-out tests/node_modules tests/force.json tests/force.json.tmp`
 in the checkout. Remove the disposable sibling project if you created one.

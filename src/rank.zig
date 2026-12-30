@@ -108,8 +108,10 @@ const Tree = struct {
         const parent = try a.alloc(usize, n);
         const headSide = try a.alloc(bool, n);
 
-        // Cap degenerate pivot sequences, including zero-slack exchanges.
-        for (0..2 * n + 32) |_| {
+        // Count exchanges, including zero-slack pivots. Check the cuts
+        // once more after the last pivot before requesting fallback.
+        var remaining: usize = 2 * n + 32;
+        while (true) {
             @memset(parent, none);
             parent[0] = 0;
             order[0] = 0;
@@ -135,6 +137,8 @@ const Tree = struct {
                 const from_child = parent[edge.from] == edge.to;
                 const cut = if (from_child) cuts[edge.from] else -cuts[edge.to];
                 if (cut >= 0) continue;
+                if (remaining == 0) return error.UnsupportedShape;
+                remaining -= 1;
                 headSide[0] = from_child;
                 for (order[1..]) |v| {
                     headSide[v] = if (v == edge.from) false else if (v == edge.to) true else headSide[parent[v]];
@@ -158,7 +162,6 @@ const Tree = struct {
                 break;
             } else return;
         }
-        return error.UnsupportedShape;
     }
 };
 
